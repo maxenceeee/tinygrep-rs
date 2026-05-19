@@ -1,6 +1,6 @@
 use std::env;
 use std::fs::File;
-use std::io::{self, IsTerminal, Read, StdinLock};
+use std::io::{self, BufRead, BufReader, IsTerminal, Read, StdinLock};
 use std::path::Path;
 
 const ERROR_MESSAGE: &str = "Not enough arguments. Use: tinygrep (content) (regex) or program | tinygrep (regex)";
@@ -25,10 +25,14 @@ fn search_line_with<'a>(content: &'a str, phrases: &[&str]) -> Vec<&'a str> {
 
 fn read_file(file_path: &str) -> Result<String, io::Error> {
     let path = Path::new(file_path);
-    let mut file = File::open(path)?;
+    let file = File::open(path)?;
+    let reader = BufReader::new(file);
 
     let mut content = String::new();
-    file.read_to_string(&mut content)?;
+    for line in reader.lines() {
+        content.push_str(&line?);
+        content.push('\n');
+    }
 
     Ok(content)
 }
